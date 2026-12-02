@@ -137,31 +137,103 @@ def get_today_panchang():
 
 
 def calculate_compatibility(person1_data, person2_data):
-    """गुण मिलन (Ashtakoota Basic Score out of 36)"""
-    n1 = person1_data["nakshatra_index"]
-    n2 = person2_data["nakshatra_index"]
-    r1 = person1_data["rashi_index"]
-    r2 = person2_data["rashi_index"]
+    """Authentic Vedic Ashtakoota Gun Milan (36 Points across all 8 Kootas)"""
+    n1 = person1_data["nakshatra_index"]  # 0 to 26
+    n2 = person2_data["nakshatra_index"]  # 0 to 26
+    r1 = person1_data["rashi_index"]      # 0 to 11
+    r2 = person2_data["rashi_index"]      # 0 to 11
 
-    # Tara & Maitri आधारित गणना (36 पैकी गुण)
-    tara_diff = (n2 - n1) % 9
-    rashi_diff = abs(r1 - r2)
+    # 1. Varna Koota (Max 1) - 0:Brahmin, 1:Kshatriya, 2:Vaishya, 3:Shudra
+    rashi_varna = [1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0]
+    varna_score = 1 if rashi_varna[r1] <= rashi_varna[r2] else 0
 
-    base_score = 18
-    if tara_diff in [1, 3, 5, 7]:
-        base_score += 8
-    elif tara_diff == 0:
-        base_score += 5
-
-    if rashi_diff in [0, 2, 4, 6, 8, 10]:
-        base_score += 7
+    # 2. Vashya Koota (Max 2)
+    rashi_vashya = [0, 0, 1, 2, 3, 1, 1, 4, 0, 2, 1, 2]
+    if rashi_vashya[r1] == rashi_vashya[r2]:
+        vashya_score = 2
+    elif {rashi_vashya[r1], rashi_vashya[r2]} in [{0, 1}, {1, 2}]:
+        vashya_score = 1
     else:
-        base_score += 2
+        vashya_score = 0.5
 
-    total_score = min(base_score, 35)
-    status = "Uttam Milan (Highly Compatible)" if total_score >= 25 else (
-        "Madhyam Milan (Good Compatibility)" if total_score >= 18 else "Needs Careful Consideration"
+    # 3. Tara Koota (Max 3)
+    tara1 = ((n2 - n1) % 27) % 9
+    tara2 = ((n1 - n2) % 27) % 9
+    bad_taras = {2, 4, 6}
+    if tara1 not in bad_taras and tara2 not in bad_taras:
+        tara_score = 3
+    elif tara1 not in bad_taras or tara2 not in bad_taras:
+        tara_score = 1.5
+    else:
+        tara_score = 0
+
+    # 4. Yoni Koota (Max 4)
+    nak_yoni = [0, 1, 2, 3, 3, 4, 5, 2, 5, 6, 6, 7, 8, 9, 8, 9, 10, 10, 4, 11, 12, 11, 13, 0, 13, 7, 1]
+    enemy_yonis = [{0, 8}, {1, 13}, {2, 11}, {3, 12}, {4, 10}, {5, 6}, {7, 9}]
+    y1, y2 = nak_yoni[n1], nak_yoni[n2]
+    if y1 == y2:
+        yoni_score = 4
+    elif {y1, y2} in enemy_yonis:
+        yoni_score = 0
+    else:
+        yoni_score = 2
+
+    # 5. Graha Maitri (Max 5)
+    rashi_lord = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"]
+    friends = {
+        "Sun": {"Moon", "Mars", "Jupiter"},
+        "Moon": {"Sun", "Mercury"},
+        "Mars": {"Sun", "Moon", "Jupiter"},
+        "Mercury": {"Sun", "Venus"},
+        "Jupiter": {"Sun", "Moon", "Mars"},
+        "Venus": {"Mercury", "Saturn"},
+        "Saturn": {"Mercury", "Venus"},
+    }
+    l1, l2 = rashi_lord[r1], rashi_lord[r2]
+    if l1 == l2:
+        maitri_score = 5
+    elif l2 in friends[l1] and l1 in friends[l2]:
+        maitri_score = 5
+    elif l2 in friends[l1] or l1 in friends[l2]:
+        maitri_score = 4
+    else:
+        maitri_score = 1
+
+    # 6. Gana Koota (Max 6)
+    nak_gana = [0, 1, 2, 1, 0, 1, 0, 0, 2, 2, 1, 1, 0, 2, 0, 2, 0, 2, 2, 1, 1, 0, 2, 2, 1, 1, 0]
+    g1, g2 = nak_gana[n1], nak_gana[n2]
+    if g1 == g2:
+        gana_score = 6
+    elif {g1, g2} == {0, 1}:
+        gana_score = 5
+    elif {g1, g2} == {1, 2}:
+        gana_score = 1
+    else:
+        gana_score = 0
+
+    # 7. Bhakoot Koota (Max 7)
+    r_diff = ((r2 - r1) % 12) + 1
+    if r_diff in [2, 12, 5, 9, 6, 8]:
+        bhakoot_score = 0
+    else:
+        bhakoot_score = 7
+
+    # 8. Nadi Koota (Max 8)
+    nak_nadi = [0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2]
+    nadi_score = 0 if nak_nadi[n1] == nak_nadi[n2] else 8
+
+    total_score = round(
+        varna_score + vashya_score + tara_score + yoni_score
+        + maitri_score + gana_score + bhakoot_score + nadi_score,
+        1
     )
+
+    if total_score >= 25:
+        status = "Uttam Milan (Highly Compatible)"
+    elif total_score >= 18:
+        status = "Madhyam Milan (Good Compatibility)"
+    else:
+        status = "Needs Careful Consideration (Low Gunas)"
 
     return {
         "score": total_score,
@@ -170,5 +242,15 @@ def calculate_compatibility(person1_data, person2_data):
         "person1_rashi": person1_data["chandra_rashi"],
         "person2_rashi": person2_data["chandra_rashi"],
         "person1_nakshatra": person1_data["nakshatra"],
-        "person2_nakshatra": person2_data["nakshatra"]
+        "person2_nakshatra": person2_data["nakshatra"],
+        "breakdown": {
+            "Varna": varna_score,
+            "Vashya": vashya_score,
+            "Tara": tara_score,
+            "Yoni": yoni_score,
+            "Graha Maitri": maitri_score,
+            "Gana": gana_score,
+            "Bhakoot": bhakoot_score,
+            "Nadi": nadi_score,
+        }
     }
