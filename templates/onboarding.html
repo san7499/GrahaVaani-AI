@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-11 col-sm-10 col-md-8 col-lg-6">
+        <div class="card card-cosmic p-4 p-sm-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 56px; height: 56px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.3);">
+                    <i class="bi bi-compass-fill fs-3 text-warning"></i>
+                </div>
+                <h3 class="brand-gold mb-1">Birth &amp; Kundali Details</h3>
+                <p class="text-secondary small mb-0">Enter accurate birth details to calculate your Vedic Lagna, Rashi &amp; Nakshatra</p>
+            </div>
+
+            <form method="POST" id="onboardingForm">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="full_name" class="form-label">Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-secondary">
+                            <i class="bi bi-person-badge"></i>
+                        </span>
+                        <input type="text" id="full_name" name="full_name"
+                               value="{{ profile.full_name|default:'' }}"
+                               class="form-control" placeholder="e.g. Sanket Babasaheb Khapake" required autofocus>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                        <label for="birth_date" class="form-label">Birth Date</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-secondary">
+                                <i class="bi bi-calendar-event"></i>
+                            </span>
+                            <input type="date" id="birth_date" name="birth_date"
+                                   value="{{ profile.birth_date|default:'' }}"
+                                   class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label for="birth_time" class="form-label">Birth Time (IST)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-secondary">
+                                <i class="bi bi-clock"></i>
+                            </span>
+                            <input type="time" id="birth_time" name="birth_time"
+                                   value="{{ profile.birth_time|default:'' }}"
+                                   class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="birth_place" class="form-label">Birth Place (City, State)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-secondary">
+                            <i class="bi bi-geo-alt"></i>
+                        </span>
+                        <input type="text" id="birth_place" name="birth_place"
+                               placeholder="e.g. Rahuri, Maharashtra"
+                               value="{{ profile.birth_place|default:'' }}"
+                               class="form-control" required>
+                    </div>
+                    <div class="form-text text-secondary small mt-1">
+                        Coordinates (Latitude &amp; Longitude) are detected automatically for accurate Lagna calculation.
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 mb-4" style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2);">
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                               name="daily_notifications" id="notif"
+                               {% if profile %}
+                                   {% if profile.daily_notifications %}checked{% endif %}
+                               {% else %}
+                                   checked
+                               {% endif %}>
+                        <label class="form-check-label text-light fw-medium ms-1" for="notif">
+                            Daily Morning Rashibhavishya Email
+                        </label>
+                        <div class="text-secondary small ms-1">
+                            Receive personalized daily predictions based on your Chandra Rashi &amp; Nakshatra at 7:00 AM.
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn btn-gold w-100 py-2.5 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-stars"></i>
+                    <span>Generate Vedic Kundali</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('onboardingForm').addEventListener('submit', function() {
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Calculating Planetary Positions...`;
+    });
+</script>
+{% endblock %}

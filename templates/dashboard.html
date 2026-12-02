@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .stat-pill {
+        background: #fffaf0;
+        border: 1px solid #fde68a;
+        border-radius: 14px;
+        padding: 1.1rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stat-pill:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.08);
+    }
+    .stat-icon {
+        width: 40px; height: 40px; border-radius: 10px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: rgba(234, 88, 12, 0.12); color: #ea580c; font-size: 1.2rem;
+    }
+    .panchang-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 0.75rem 0; border-bottom: 1px solid #f3e8d2;
+    }
+    .panchang-row:last-child { border-bottom: none; }
+    .planet-card {
+        background: #fffdf9;
+        border: 1px solid #f3e8d2;
+        border-radius: 12px; padding: 0.95rem 1rem;
+        transition: border-color 0.2s ease;
+    }
+    .planet-card:hover {
+        border-color: #f59e0b;
+    }
+    .deg-bar { height: 6px; background: #fef3c7; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
+    .deg-fill { height: 100%; background: linear-gradient(90deg, #ea580c, #f59e0b); border-radius: 999px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Top Profile Header -->
+<div class="card card-cosmic p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-12 col-lg-8">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width: 54px; height: 54px; background: rgba(234, 88, 12, 0.12); border: 1px solid rgba(234, 88, 12, 0.28);">
+                    <i class="bi bi-person-circle fs-2" style="color: #ea580c;"></i>
+                </div>
+                <div>
+                    <h4 class="mb-1 fw-bold text-light">{{ profile.full_name }}</h4>
+                    <div class="d-flex flex-wrap gap-3 text-secondary small">
+                        <span><i class="bi bi-calendar3 text-warning me-1"></i>{{ profile.birth_date }}</span>
+                        <span><i class="bi bi-clock text-warning me-1"></i>{{ profile.birth_time }}</span>
+                        <span><i class="bi bi-geo-alt text-warning me-1"></i>{{ profile.birth_place }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4 d-flex flex-column flex-sm-row justify-content-lg-end gap-2">
+            <a href="{% url 'onboarding' %}" class="btn btn-outline-secondary px-3 py-2 rounded-3" style="border-color: #d6d3d1; color: #44403c;">
+                <i class="bi bi-pencil-square me-1"></i>
+                <span data-mr="माहिती बदला" data-en="Edit Details">माहिती बदला</span>
+            </a>
+            <a href="{% url 'chat' %}" class="btn btn-gold px-4 py-2 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-chat-dots-fill"></i>
+                <span data-mr="कुंडलीला प्रश्न विचारा" data-en="Ask Your Kundali">कुंडलीला प्रश्न विचारा</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Core Vedic Identity Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-pill h-100">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="stat-icon"><i class="bi bi-compass"></i></div>
+                <span class="text-secondary small fw-medium" data-mr="जन्म लग्न" data-en="Lagna (Ascendant)">जन्म लग्न</span>
+            </div>
+            <div class="fw-bold text-light fs-6">{{ profile.kundali_data.lagna }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-pill h-100">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="stat-icon"><i class="bi bi-moon-stars"></i></div>
+                <span class="text-secondary small fw-medium" data-mr="चंद्र राशी" data-en="Chandra Rashi">चंद्र राशी</span>
+            </div>
+            <div class="fw-bold text-light fs-6">{{ profile.kundali_data.chandra_rashi }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-pill h-100">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="stat-icon"><i class="bi bi-stars"></i></div>
+                <span class="text-secondary small fw-medium" data-mr="जन्म नक्षत्र" data-en="Janma Nakshatra">जन्म नक्षत्र</span>
+            </div>
+            <div class="fw-bold text-light fs-6">{{ profile.kundali_data.nakshatra }}</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="stat-pill h-100">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+                <span class="text-secondary small fw-medium" data-mr="मंगळ दोष" data-en="Manglik Dosha">मंगळ दोष</span>
+            </div>
+            <div>
+                {% if profile.kundali_data.is_manglik %}
+                    <span class="badge bg-warning bg-opacity-15 text-warning border border-warning border-opacity-50 px-2.5 py-1.5" data-mr="होय (मांगलिक)" data-en="Yes (Manglik)">होय (मांगलिक)</span>
+                {% else %}
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1.5" data-mr="नाही (अमांगलिक)" data-en="No (Non-Manglik)">नाही (अमांगलिक)</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Rashibhavishya & Panchang -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="card card-cosmic p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3 pb-2 border-bottom" style="border-color: #f3e8d2 !important;">
+                <div>
+                    <h5 class="brand-gold mb-0"><i class="bi bi-brightness-high-fill me-2"></i><span data-mr="आजचे वैयक्तिक राशिभविष्य" data-en="Today's Personal Horoscope">आजचे वैयक्तिक राशिभविष्य</span></h5>
+                    <small class="text-secondary" data-mr="तुमच्या चंद्र राशी आणि नक्षत्रानुसार" data-en="Based on your Moon Sign & Nakshatra">तुमच्या चंद्र राशी आणि नक्षत्रानुसार</small>
+                </div>
+                <span class="badge bg-dark border px-3 py-2 rounded-pill">
+                    {{ panchang.date }} &bull; {{ panchang.day }}
+                </span>
+            </div>
+            <div id="horoscopeBox" class="p-3 rounded-3 text-light" style="background: #fffbeb; border: 1px solid #fde68a; line-height: 1.75; font-size: 0.96rem;">{{ horoscope }}</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card card-cosmic p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="mb-3 pb-2 border-bottom" style="border-color: #f3e8d2 !important;">
+                    <h5 class="brand-gold mb-0"><i class="bi bi-calendar2-week-fill me-2"></i><span data-mr="आजचे पंचांग" data-en="Today's Panchang">आजचे पंचांग</span></h5>
+                    <small class="text-secondary" data-mr="दैनिक तिथी व नक्षत्र माहिती" data-en="Daily Vedic Almanac">दैनिक तिथी व नक्षत्र माहिती</small>
+                </div>
+
+                <div class="panchang-row">
+                    <span class="text-secondary small" data-mr="तिथी" data-en="Tithi">तिथी</span>
+                    <span class="fw-semibold text-light text-end">{{ panchang.tithi }}</span>
+                </div>
+                <div class="panchang-row">
+                    <span class="text-secondary small" data-mr="नक्षत्र" data-en="Nakshatra">नक्षत्र</span>
+                    <span class="fw-semibold text-light text-end">{{ panchang.nakshatra }}</span>
+                </div>
+                <div class="panchang-row">
+                    <span class="text-secondary small" data-mr="चंद्र राशी" data-en="Moon Sign">चंद्र राशी</span>
+                    <span class="fw-semibold text-light text-end">{{ panchang.moon_rashi }}</span>
+                </div>
+            </div>
+
+            <div class="mt-3 p-3 rounded-3" style="background: #fff7ed; border: 1px solid #fed7aa;">
+                <div class="small text-warning fw-semibold mb-1">
+                    <i class="bi bi-clock-history me-1"></i> <span data-mr="आजचा शुभ मुहूर्त" data-en="Today's Shubh Muhurat">आजचा शुभ मुहूर्त</span>
+                </div>
+                <div class="text-light fw-bold small">{{ panchang.shubh_muhurat }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Specials Card -->
+{% if daily_specials %}
+<div class="card card-cosmic p-4 mb-4" style="border-left: 4px solid #ea580c;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom" style="border-color: #f3e8d2 !important;">
+        <div>
+            <h5 class="brand-gold mb-0">
+                <i class="bi bi-sparkles me-2"></i>
+                <span data-mr="आजचे विशेष (Daily Specials)" data-en="Today's Specials">आजचे विशेष (Daily Specials)</span>
+            </h5>
+            <small class="text-secondary">{{ daily_specials.title }}</small>
+        </div>
+        <span class="badge px-3 py-2 rounded-pill" style="background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <span data-mr="राहू काळ:" data-en="Rahu Kaal:">राहू काळ:</span> {{ daily_specials.rahu_kaal }}
+        </span>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3 h-100" style="background: #fffaf0; border: 1px solid #fde68a;">
+                <div class="small text-secondary mb-1" data-mr="आजची विशेष देवता" data-en="Special Deity">आजची विशेष देवता</div>
+                <div class="fw-bold text-light">{{ daily_specials.deity }}</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3 h-100" style="background: #fffaf0; border: 1px solid #fde68a;">
+                <div class="small text-secondary mb-1" data-mr="आजचा शुभ मंत्र" data-en="Chanting Mantra">आजचा शुभ मंत्र</div>
+                <div class="fw-bold text-warning">{{ daily_specials.mantra }}</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3 h-100" style="background: #fffaf0; border: 1px solid #fde68a;">
+                <div class="small text-secondary mb-1" data-mr="शुभ रंग" data-en="Auspicious Color">शुभ रंग</div>
+                <div class="fw-bold text-light">{{ daily_specials.lucky_color }}</div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="p-3 rounded-3" style="background: #fffbeb; border: 1px solid #fde68a;">
+                <span class="fw-semibold text-warning me-1">
+                    <i class="bi bi-lightbulb-fill"></i> <span data-mr="आजचा विशेष उपाय:" data-en="Today's Special Tip:">आजचा विशेष उपाय:</span>
+                </span>
+                <span class="text-light">{{ daily_specials.special_tip }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Planetary Positions -->
+<div class="card card-cosmic p-4">
+    <div class="mb-3 pb-2 border-bottom" style="border-color: #f3e8d2 !important;">
+        <h5 class="brand-gold mb-0"><i class="bi bi-globe-central-south-asia me-2"></i><span data-mr="जन्मकुंडलीतील ग्रह स्थिती" data-en="Planetary Positions">जन्मकुंडलीतील ग्रह स्थिती</span></h5>
+        <small class="text-secondary" data-mr="नवग्रहांची राशी आणि अंश स्थिती" data-en="Sidereal Lahiri Ayanamsa • 9 Grahas">नवग्रहांची राशी आणि अंश स्थिती</small>
+    </div>
+
+    <div class="row g-3">
+        {% for planet, info in profile.kundali_data.planets.items %}
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="planet-card">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold text-warning">{{ planet }}</span>
+                    <span class="badge bg-dark border">{{ info.degree }}°</span>
+                </div>
+                <div class="text-light small fw-medium">{{ info.rashi }}</div>
+                <div class="deg-bar">
+                    <div class="deg-fill" style="width: calc(({{ info.degree }} / 30) * 100%);"></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const hBox = document.getElementById('horoscopeBox');
+    if (hBox && typeof marked !== 'undefined') {
+        hBox.innerHTML = marked.parse(hBox.textContent);
+    }
+</script>
+{% endblock %}

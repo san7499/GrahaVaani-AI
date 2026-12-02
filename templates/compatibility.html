@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .guna-result-card {
+        background: linear-gradient(145deg, #ffffff, #f8fafc);
+        border: 1px solid rgba(79, 70, 229, 0.3);
+        border-radius: 16px;
+        animation: slideUp 0.3s ease-out;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .partner-pill {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.9rem;
+    }
+
+    .guna-progress {
+        height: 10px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .guna-progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #4f46e5, #6366f1);
+        border-radius: 999px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-11 col-sm-10 col-md-8 col-lg-6">
+        <div class="card card-cosmic p-4 p-sm-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 56px; height: 56px; background: rgba(79, 70, 229, 0.1); border: 1px solid rgba(79, 70, 229, 0.25);">
+                    <i class="bi bi-heart-pulse-fill fs-3" style="color: #4f46e5;"></i>
+                </div>
+                <h3 class="brand-gold mb-1" data-mr="गुण मिलन (कुंडली जुळवणी)" data-en="Gun Milan (Kundali Compatibility)">गुण मिलन (कुंडली जुळवणी)</h3>
+                <p class="text-secondary small mb-0">
+                    <span data-mr="जोडीदाराची कुंडली जुळवत आहात:" data-en="Matching with">जोडीदाराची कुंडली जुळवत आहात:</span>
+                    <span class="text-light fw-semibold">{{ profile.full_name }}</span> ({{ profile.kundali_data.chandra_rashi }})
+                </p>
+            </div>
+
+            <form method="POST" id="compatibilityForm">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="partner_name" class="form-label" data-mr="जोडीदाराचे पूर्ण नाव" data-en="Partner's Full Name">जोडीदाराचे पूर्ण नाव</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-person-heart"></i>
+                        </span>
+                        <input type="text" id="partner_name" name="partner_name"
+                               value="{{ partner_name|default:'' }}"
+                               class="form-control"
+                               data-mr-placeholder="जोडीदाराचे नाव लिहा"
+                               data-en-placeholder="Enter partner's name"
+                               placeholder="जोडीदाराचे नाव लिहा" required>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                        <label for="partner_date" class="form-label" data-mr="जोडीदाराची जन्मतारीख" data-en="Partner's Birth Date">जोडीदाराची जन्मतारीख</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-calendar-event"></i>
+                            </span>
+                            <input type="date" id="partner_date" name="partner_date" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label for="partner_time" class="form-label" data-mr="जोडीदाराची जन्मवेळ" data-en="Partner's Birth Time (IST)">जोडीदाराची जन्मवेळ</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-clock"></i>
+                            </span>
+                            <input type="time" id="partner_time" name="partner_time" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="partner_place" class="form-label" data-mr="जोडीदाराचे जन्मस्थळ" data-en="Partner's Birth Place">जोडीदाराचे जन्मस्थळ</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-geo-alt"></i>
+                        </span>
+                        <input type="text" id="partner_place" name="partner_place"
+                               class="form-control"
+                               data-mr-placeholder="उदा. पुणे, महाराष्ट्र"
+                               data-en-placeholder="e.g. Pune, Maharashtra"
+                               placeholder="उदा. पुणे, महाराष्ट्र" required>
+                    </div>
+                </div>
+
+                <button type="submit" id="matchBtn" class="btn btn-gold w-100 py-2.5 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-stars"></i>
+                    <span data-mr="अष्टकूट गुण मिलन तपासा" data-en="Check Ashtakoota Compatibility">अष्टकूट गुण मिलन तपासा</span>
+                </button>
+            </form>
+
+            {% if result %}
+            <div class="guna-result-card p-4 mt-4">
+                <div class="text-center mb-3">
+                    <span class="badge px-3 py-1.5 rounded-pill mb-2"
+                          style="background: rgba(79, 70, 229, 0.1); color: #4f46e5; border: 1px solid rgba(79, 70, 229, 0.25);"
+                          data-mr="अष्टकूट गुण मिलन निकाल" data-en="Ashtakoota Milan Result">
+                        अष्टकूट गुण मिलन निकाल
+                    </span>
+                    <h2 class="fw-bold mb-1" style="color: #4f46e5;">
+                        {{ result.score }} <span class="fs-5 text-secondary fw-normal">/ {{ result.max_score }} <span data-mr="गुण" data-en="Gunas">गुण</span></span>
+                    </h2>
+                    <p class="fw-semibold text-light mb-3">{{ result.status }}</p>
+
+                    <div class="guna-progress mx-auto" style="max-width: 320px;">
+                        <div class="guna-progress-bar" style="width: calc(({{ result.score }} / {{ result.max_score }}) * 100%);"></div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mt-3 text-center">
+                    <div class="col-12 col-sm-6">
+                        <div class="partner-pill h-100">
+                            <div class="small text-secondary mb-1">{{ profile.full_name }}</div>
+                            <div class="fw-bold text-light small">{{ result.person1_rashi }}</div>
+                            <div class="fw-medium" style="font-size: 0.8rem; color: #4f46e5;">{{ result.person1_nakshatra }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="partner-pill h-100">
+                            <div class="small text-secondary mb-1">{{ partner_name }}</div>
+                            <div class="fw-bold text-light small">{{ result.person2_rashi }}</div>
+                            <div class="fw-medium" style="font-size: 0.8rem; color: #4f46e5;">{{ result.person2_nakshatra }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('compatibilityForm').addEventListener('submit', function() {
+        const btn = document.getElementById('matchBtn');
+        const currentLang = localStorage.getItem('gv_lang') || 'mr';
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${currentLang === 'mr' ? 'कुंडली जुळवत आहे...' : 'Matching Kundalis...'}`;
+    });
+</script>
+{% endblock %}
