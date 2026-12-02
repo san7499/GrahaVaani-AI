@@ -28,6 +28,7 @@ PLANETS = {
     "Venus": swe.VENUS, "Saturn": swe.SATURN, "Rahu": swe.MEAN_NODE
 }
 
+
 def get_coordinates(place_name):
     try:
         geolocator = Nominatim(user_agent="grahavaani_app_v1")
@@ -38,23 +39,25 @@ def get_coordinates(place_name):
         pass
     return 18.5204, 73.8567  # Default: Pune
 
+
 def generate_kundali_data(birth_date_str, birth_time_str, place_name):
     lat, lon = get_coordinates(place_name)
     dt_ist = datetime.strptime(f"{birth_date_str} {birth_time_str}", "%Y-%m-%d %H:%M")
     dt_utc = dt_ist - timedelta(hours=5, minutes=30)
-    
+
     decimal_hour = dt_utc.hour + (dt_utc.minute / 60.0)
     jd = swe.julday(dt_utc.year, dt_utc.month, dt_utc.day, decimal_hour)
-    
+
     swe.set_sid_mode(swe.SIDM_LAHIRI)
     ayanamsa = swe.get_ayanamsa(jd)
-    
+
     # १. लग्न (Ascendant)
     cusps, ascmc = swe.houses(jd, lat, lon, b'P')
     lagna_deg = (ascmc[0] - ayanamsa) % 360
-    lagna_rashi = RASHIS[int(lagna_deg // 30)]
-    
-    # २. ग्रह स्थिती
+    lagna_num = int(lagna_deg // 30)
+    lagna_rashi = RASHIS[lagna_num]
+
+    # २. ग्रह स्थिती (राशी, अंश आणि भाव / House क्रमांकासह)
     planetary_positions = {}
     moon_deg = 0
     for name, planet_id in PLANETS.items():
@@ -63,15 +66,21 @@ def generate_kundali_data(birth_date_str, birth_time_str, place_name):
         if name == "Moon":
             moon_deg = deg
         rashi_idx = int(deg // 30)
+        house_num = ((rashi_idx - lagna_num) % 12) + 1
         planetary_positions[name] = {
             "rashi": RASHIS[rashi_idx],
+            "rashi_num": rashi_idx + 1,
+            "house": house_num,
             "degree": round(deg % 30, 2)
         }
-        
+
     rahu_deg = (swe.calc_ut(jd, swe.MEAN_NODE, swe.FLG_SIDEREAL)[0][0]) % 360
     ketu_deg = (rahu_deg + 180) % 360
+    ketu_rashi_idx = int(ketu_deg // 30)
     planetary_positions["Ketu"] = {
-        "rashi": RASHIS[int(ketu_deg // 30)],
+        "rashi": RASHIS[ketu_rashi_idx],
+        "rashi_num": ketu_rashi_idx + 1,
+        "house": ((ketu_rashi_idx - lagna_num) % 12) + 1,
         "degree": round(ketu_deg % 30, 2)
     }
 
@@ -82,15 +91,14 @@ def generate_kundali_data(birth_date_str, birth_time_str, place_name):
     pada = int((moon_deg % (360 / 27)) // (360 / 108)) + 1
 
     # मंगळिक तपासणी (लग्न, ४, ७, ८, १२ व्या घरात मंगळ असल्यास)
-    lagna_num = int(lagna_deg // 30)
-    mars_num = int((swe.calc_ut(jd, swe.MARS, swe.FLG_SIDEREAL)[0][0] % 360) // 30)
-    mars_house = ((mars_num - lagna_num) % 12) + 1
+    mars_house = planetary_positions["Mars"]["house"]
     is_manglik = mars_house in [1, 4, 7, 8, 12]
 
     return {
         "place": place_name,
         "coordinates": {"lat": lat, "lon": lon},
         "lagna": lagna_rashi,
+        "lagna_num": lagna_num + 1,
         "chandra_rashi": chandra_rashi,
         "nakshatra": f"{nakshatra} (Pada {pada})",
         "nakshatra_index": nakshatra_idx,
@@ -98,6 +106,7 @@ def generate_kundali_data(birth_date_str, birth_time_str, place_name):
         "is_manglik": is_manglik,
         "planets": planetary_positions
     }
+
 
 def get_today_panchang():
     """डॅशबोर्डवर आजचा पंचांग दाखवण्यासाठी"""
@@ -125,6 +134,7 @@ def get_today_panchang():
         "moon_rashi": moon_rashi,
         "shubh_muhurat": "11:45 AM – 12:35 PM (Abhijit Muhurat)"
     }
+
 
 def calculate_compatibility(person1_data, person2_data):
     """गुण मिलन (Ashtakoota Basic Score out of 36)"""

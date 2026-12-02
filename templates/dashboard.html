@@ -34,14 +34,110 @@
     }
     .deg-bar { height: 6px; background: #fef3c7; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
     .deg-fill { height: 100%; background: linear-gradient(90deg, #ea580c, #f59e0b); border-radius: 999px; }
+
+    /* Kundali Charts Styling */
+    .kundali-svg-box {
+        background: #fffbeb;
+        border: 2px solid #d97706;
+        border-radius: 14px;
+        padding: 12px;
+        max-width: 370px;
+        margin: 0 auto;
+        box-shadow: 0 4px 14px rgba(217, 119, 6, 0.08);
+    }
+    .house-label {
+        font-size: 11px;
+        fill: #92400e;
+        font-weight: 700;
+    }
+    .rashi-num {
+        font-size: 10px;
+        fill: #b45309;
+        font-weight: 600;
+    }
+    .planet-text {
+        font-size: 11.5px;
+        fill: #1c1917;
+        font-weight: 700;
+    }
+    .south-cell {
+        border: 1.5px solid #d97706;
+        background: #fffdf7;
+        min-height: 76px;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .south-center {
+        grid-column: 2 / 4;
+        grid-row: 2 / 4;
+        border: 1.5px solid #d97706;
+        background: #fff7ed;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 10px;
+    }
+    .south-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        max-width: 370px;
+        margin: 0 auto;
+        border: 2px solid #d97706;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    /* Clean Print / PDF Styling */
+    @media print {
+        body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            font-size: 12pt;
+        }
+        nav, .navbar, .no-print, button, .btn, footer {
+            display: none !important;
+        }
+        .card, .card-cosmic, .stat-pill, .planet-card, .kundali-svg-box {
+            box-shadow: none !important;
+            border: 1px solid #b45309 !important;
+            background: #ffffff !important;
+            break-inside: avoid;
+        }
+        .print-only-header {
+            display: block !important;
+        }
+        .container, .container-fluid {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
+<!-- Print-Only Header (फक्त प्रिंट किंवा PDF काढताना दिसेल) -->
+<div class="print-only-header text-center mb-3" style="display: none;">
+    <h3 class="fw-bold mb-1" style="color: #b45309;">॥ श्री गणेशाय नमः ॥ — ग्रहवाणी वैदिक जन्मकुंडली</h3>
+    <p class="small mb-1">
+        <strong>नाव:</strong> {{ profile.full_name }} &nbsp;|&nbsp;
+        <strong>जन्मतारीख:</strong> {{ profile.birth_date }} &nbsp;|&nbsp;
+        <strong>जन्मवेळ:</strong> {{ profile.birth_time }} &nbsp;|&nbsp;
+        <strong>जन्मस्थळ:</strong> {{ profile.birth_place }}
+    </p>
+    <hr style="border-color: #d97706; margin: 8px 0;">
+</div>
+
 <!-- Top Profile Header -->
 <div class="card card-cosmic p-4 mb-4">
     <div class="row align-items-center g-3">
-        <div class="col-12 col-lg-8">
+        <div class="col-12 col-lg-7">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                      style="width: 54px; height: 54px; background: rgba(234, 88, 12, 0.12); border: 1px solid rgba(234, 88, 12, 0.28);">
@@ -57,14 +153,18 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-lg-4 d-flex flex-column flex-sm-row justify-content-lg-end gap-2">
+        <div class="col-12 col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2 no-print">
+            <button type="button" onclick="window.print()" class="btn btn-outline-warning px-3 py-2 rounded-3 fw-semibold" style="border-color: #d97706; color: #b45309;">
+                <i class="bi bi-printer-fill me-1"></i>
+                <span data-mr="कुंडली प्रिंट / PDF" data-en="Print / PDF">कुंडली प्रिंट / PDF</span>
+            </button>
             <a href="{% url 'onboarding' %}" class="btn btn-outline-secondary px-3 py-2 rounded-3" style="border-color: #d6d3d1; color: #44403c;">
                 <i class="bi bi-pencil-square me-1"></i>
                 <span data-mr="माहिती बदला" data-en="Edit Details">माहिती बदला</span>
             </a>
-            <a href="{% url 'chat' %}" class="btn btn-gold px-4 py-2 d-flex align-items-center justify-content-center gap-2">
+            <a href="{% url 'chat' %}" class="btn btn-gold px-3 py-2 d-flex align-items-center justify-content-center gap-2">
                 <i class="bi bi-chat-dots-fill"></i>
-                <span data-mr="कुंडलीला प्रश्न विचारा" data-en="Ask Your Kundali">कुंडलीला प्रश्न विचारा</span>
+                <span data-mr="प्रश्न विचारा" data-en="Ask Kundali">प्रश्न विचारा</span>
             </a>
         </div>
     </div>
@@ -114,6 +214,133 @@
                 {% else %}
                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1.5" data-mr="नाही (अमांगलिक)" data-en="No (Non-Manglik)">नाही (अमांगलिक)</span>
                 {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kundali Charts Section (North Indian & South Indian Charts + Print Button) -->
+<div class="card card-cosmic p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom" style="border-color: #f3e8d2 !important;">
+        <div>
+            <h5 class="brand-gold mb-0">
+                <i class="bi bi-grid-3x3-gap-fill me-2"></i>
+                <span data-mr="वैदिक जन्मकुंडली चार्ट्स (North & South Indian)" data-en="Vedic Birth Charts (North & South Indian)">वैदिक जन्मकुंडली चार्ट्स (North & South Indian)</span>
+            </h5>
+            <small class="text-secondary" data-mr="१२ भाव आणि नवग्रहांची राशीनिहाय मांडणी" data-en="12 Houses & Rashi-wise Planetary Layout">१२ भाव आणि नवग्रहांची राशीनिहाय मांडणी</small>
+        </div>
+        <button type="button" onclick="window.print()" class="btn btn-gold btn-sm px-3 py-2 d-flex align-items-center gap-2 no-print">
+            <i class="bi bi-printer-fill"></i>
+            <span data-mr="कुंडली प्रिंट / PDF सेव्ह करा" data-en="Print / Save Kundali PDF">कुंडली प्रिंट / PDF सेव्ह करा</span>
+        </button>
+    </div>
+
+    <div class="row g-4 align-items-center">
+        <!-- North Indian Diamond Kundali Chart -->
+        <div class="col-12 col-lg-6 text-center">
+            <div class="fw-semibold small mb-2" style="color: #b45309;" data-mr="उत्तर भारतीय लग्न कुंडली (North Indian Chart)" data-en="North Indian Lagna Chart">
+                उत्तर भारतीय लग्न कुंडली (North Indian Chart)
+            </div>
+            <div class="kundali-svg-box">
+                <svg viewBox="0 0 400 400" width="100%" height="100%">
+                    <rect x="4" y="4" width="392" height="392" fill="#fffdf7" stroke="#d97706" stroke-width="3"/>
+                    <line x1="4" y1="4" x2="396" y2="396" stroke="#d97706" stroke-width="2"/>
+                    <line x1="396" y1="4" x2="4" y2="396" stroke="#d97706" stroke-width="2"/>
+                    <polygon points="200,4 396,200 200,396 4,200" fill="none" stroke="#d97706" stroke-width="2.5"/>
+
+                    <!-- House 1 (Top Center) -->
+                    <text x="200" y="65" text-anchor="middle" class="house-label">१ (लग्न)</text>
+                    <text id="ni-rashi-1" x="200" y="83" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-1" x="200" y="106" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 2 (Top Left) -->
+                    <text x="102" y="28" text-anchor="middle" class="house-label">२</text>
+                    <text id="ni-rashi-2" x="102" y="44" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-2" x="102" y="64" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 3 (Left Top) -->
+                    <text x="38" y="88" text-anchor="middle" class="house-label">३</text>
+                    <text id="ni-rashi-3" x="38" y="104" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-3" x="48" y="124" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 4 (Left Center) -->
+                    <text x="102" y="175" text-anchor="middle" class="house-label">४</text>
+                    <text id="ni-rashi-4" x="102" y="192" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-4" x="102" y="214" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 5 (Left Bottom) -->
+                    <text x="38" y="275" text-anchor="middle" class="house-label">५</text>
+                    <text id="ni-rashi-5" x="38" y="291" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-5" x="48" y="312" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 6 (Bottom Left) -->
+                    <text x="102" y="346" text-anchor="middle" class="house-label">६</text>
+                    <text id="ni-rashi-6" x="102" y="362" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-6" x="102" y="382" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 7 (Bottom Center) -->
+                    <text x="200" y="285" text-anchor="middle" class="house-label">७</text>
+                    <text id="ni-rashi-7" x="200" y="302" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-7" x="200" y="324" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 8 (Bottom Right) -->
+                    <text x="298" y="346" text-anchor="middle" class="house-label">८</text>
+                    <text id="ni-rashi-8" x="298" y="362" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-8" x="298" y="382" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 9 (Right Bottom) -->
+                    <text x="362" y="275" text-anchor="middle" class="house-label">९</text>
+                    <text id="ni-rashi-9" x="362" y="291" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-9" x="352" y="312" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 10 (Right Center) -->
+                    <text x="298" y="175" text-anchor="middle" class="house-label">१०</text>
+                    <text id="ni-rashi-10" x="298" y="192" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-10" x="298" y="214" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 11 (Right Top) -->
+                    <text x="362" y="88" text-anchor="middle" class="house-label">११</text>
+                    <text id="ni-rashi-11" x="362" y="104" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-11" x="352" y="124" text-anchor="middle" class="planet-text"></text>
+
+                    <!-- House 12 (Top Right) -->
+                    <text x="298" y="28" text-anchor="middle" class="house-label">१२</text>
+                    <text id="ni-rashi-12" x="298" y="44" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-12" x="298" y="64" text-anchor="middle" class="planet-text"></text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- South Indian Rashi Kundali Chart -->
+        <div class="col-12 col-lg-6 text-center">
+            <div class="fw-semibold small mb-2" style="color: #b45309;" data-mr="दक्षिण भारतीय राशी कुंडली (South Indian Chart)" data-en="South Indian Rashi Chart">
+                दक्षिण भारतीय राशी कुंडली (South Indian Chart)
+            </div>
+            <div class="south-grid">
+                <!-- Row 1 -->
+                <div class="south-cell" id="si-12"><span class="rashi-num">मीन (12)</span><span class="planet-text" id="si-planets-12"></span></div>
+                <div class="south-cell" id="si-1"><span class="rashi-num">मेष (1)</span><span class="planet-text" id="si-planets-1"></span></div>
+                <div class="south-cell" id="si-2"><span class="rashi-num">वृषभ (2)</span><span class="planet-text" id="si-planets-2"></span></div>
+                <div class="south-cell" id="si-3"><span class="rashi-num">मिथुन (3)</span><span class="planet-text" id="si-planets-3"></span></div>
+
+                <!-- Row 2 -->
+                <div class="south-cell" id="si-11"><span class="rashi-num">कुंभ (11)</span><span class="planet-text" id="si-planets-11"></span></div>
+                <div class="south-center">
+                    <div class="fw-bold small" style="color: #c2410c;">राशी चक्र</div>
+                    <div class="small text-secondary mt-1">{{ profile.full_name }}</div>
+                    <div class="badge mt-1" style="background: #ffedd5; color: #c2410c;">{{ profile.kundali_data.lagna }}</div>
+                </div>
+                <div class="south-cell" id="si-4"><span class="rashi-num">कर्क (4)</span><span class="planet-text" id="si-planets-4"></span></div>
+
+                <!-- Row 3 -->
+                <div class="south-cell" id="si-10"><span class="rashi-num">मकर (10)</span><span class="planet-text" id="si-planets-10"></span></div>
+                <div class="south-cell" id="si-5"><span class="rashi-num">सिंह (5)</span><span class="planet-text" id="si-planets-5"></span></div>
+
+                <!-- Row 4 -->
+                <div class="south-cell" id="si-9"><span class="rashi-num">धनु (9)</span><span class="planet-text" id="si-planets-9"></span></div>
+                <div class="south-cell" id="si-8"><span class="rashi-num">वृश्चिक (8)</span><span class="planet-text" id="si-planets-8"></span></div>
+                <div class="south-cell" id="si-7"><span class="rashi-num">तूळ (7)</span><span class="planet-text" id="si-planets-7"></span></div>
+                <div class="south-cell" id="si-6"><span class="rashi-num">कन्या (6)</span><span class="planet-text" id="si-planets-6"></span></div>
             </div>
         </div>
     </div>
@@ -235,10 +462,91 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ profile.kundali_data|json_script:"kundali-json-data" }}
 <script>
     const hBox = document.getElementById('horoscopeBox');
     if (hBox && typeof marked !== 'undefined') {
         hBox.innerHTML = marked.parse(hBox.textContent);
     }
+
+    // Populate North Indian & South Indian Kundali Charts dynamically
+    (function renderKundaliCharts() {
+        const dataEl = document.getElementById('kundali-json-data');
+        if (!dataEl) return;
+        const kundali = JSON.parse(dataEl.textContent);
+
+        const rashiOrder = [
+            { num: 1, mr: "मेष", en: "Aries" },
+            { num: 2, mr: "वृषभ", en: "Taurus" },
+            { num: 3, mr: "मिथुन", en: "Gemini" },
+            { num: 4, mr: "कर्क", en: "Cancer" },
+            { num: 5, mr: "सिंह", en: "Leo" },
+            { num: 6, mr: "कन्या", en: "Virgo" },
+            { num: 7, mr: "तूळ", en: "Libra" },
+            { num: 8, mr: "वृश्चिक", en: "Scorpio" },
+            { num: 9, mr: "धनु", en: "Sagittarius" },
+            { num: 10, mr: "मकर", en: "Capricorn" },
+            { num: 11, mr: "कुंभ", en: "Aquarius" },
+            { num: 12, mr: "मीन", en: "Pisces" }
+        ];
+
+        function getRashiNum(rashiStr) {
+            if (!rashiStr) return 1;
+            const s = rashiStr.toLowerCase();
+            for (const r of rashiOrder) {
+                if (s.includes(r.mr) || s.includes(r.en.toLowerCase())) {
+                    return r.num;
+                }
+            }
+            return 1;
+        }
+
+        const shortPlanets = {
+            "Sun": "सूर्य", "Moon": "चंद्र", "Mars": "मंगळ",
+            "Mercury": "बुध", "Jupiter": "गुरू", "Venus": "शुक्र",
+            "Saturn": "शनी", "Rahu": "राहू", "Ketu": "केतू"
+        };
+
+        const lagnaNum = getRashiNum(kundali.lagna);
+
+        // Set North Indian Rashi numbers per house (House 1 = Lagna Rashi)
+        for (let house = 1; house <= 12; house++) {
+            const rashiForHouse = ((lagnaNum + house - 2) % 12) + 1;
+            const rashiObj = rashiOrder[rashiForHouse - 1];
+            const rEl = document.getElementById(`ni-rashi-${house}`);
+            if (rEl && rashiObj) {
+                rEl.textContent = `${rashiObj.mr} (${rashiForHouse})`;
+            }
+        }
+
+        const houseBuckets = {1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[],11:[],12:[]};
+        const rashiBuckets = {1:["लग्न"],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[],11:[],12:[]};
+
+        // Move "लग्न" marker to actual Lagna Rashi in South Indian chart
+        rashiBuckets[1] = [];
+        rashiBuckets[lagnaNum].push("लग्न");
+
+        const planets = kundali.planets || {};
+        Object.entries(planets).forEach(([planet, info]) => {
+            const label = shortPlanets[planet] || planet;
+            const pRashiNum = getRashiNum(info.rashi);
+            const house = info.house ? parseInt(info.house) : (((pRashiNum - lagnaNum + 12) % 12) + 1);
+
+            if (house >= 1 && house <= 12) {
+                houseBuckets[house].push(label);
+            }
+            if (pRashiNum >= 1 && pRashiNum <= 12) {
+                rashiBuckets[pRashiNum].push(label);
+            }
+        });
+
+        for (let i = 1; i <= 12; i++) {
+            const niEl = document.getElementById(`ni-house-${i}`);
+            if (niEl) niEl.textContent = houseBuckets[i].join(', ');
+
+            const siEl = document.getElementById(`si-planets-${i}`);
+            if (siEl) siEl.textContent = rashiBuckets[i].join(', ');
+        }
+    })();
 </script>
 {% endblock %}
