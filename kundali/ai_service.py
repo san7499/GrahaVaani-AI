@@ -154,3 +154,51 @@ def generate_daily_horoscope_text(user_profile):
         return _generate_with_fallback(contents=prompt, temperature=0.6)
     except Exception:
         return "आजचा दिवस सकारात्मक राहील. महत्त्वाची कामे नियोजनबद्ध पद्धतीने पूर्ण करा. शुभ रंग: पांढरा | शुभ अंक: १"
+
+
+def generate_compatibility_analysis(person1_profile, partner_name, partner_kundali, match_result):
+    """
+    गुण मिलन निकालानुसार सकारात्मक बाजू, संभाव्य दोष (नाडी, भकूट, गण, मंगळ) आणि उपाय यांचे सखोल विश्लेषण.
+    """
+    p1_kundali = person1_profile.get("kundali_data", {})
+    prompt = f"""
+    You are 'GrahaVaani AI', an expert Vedic Astrologer specializing in Kundali Matching (Ashtakoota Gun Milan).
+    Analyze the marriage compatibility between the two individuals below and provide a clear, balanced, and practical report in **Marathi** (with key Vedic terms in brackets):
+
+    Person 1: {person1_profile.get('full_name')}
+    - Chandra Rashi: {p1_kundali.get('chandra_rashi')}
+    - Nakshatra: {p1_kundali.get('nakshatra')}
+    - Lagna: {p1_kundali.get('lagna')}
+    - Manglik: {p1_kundali.get('is_manglik')}
+
+    Person 2: {partner_name}
+    - Chandra Rashi: {partner_kundali.get('chandra_rashi')}
+    - Nakshatra: {partner_kundali.get('nakshatra')}
+    - Lagna: {partner_kundali.get('lagna')}
+    - Manglik: {partner_kundali.get('is_manglik')}
+
+    Ashtakoota Score: {match_result.get('score')} / {match_result.get('max_score')} ({match_result.get('status')})
+
+    Please structure the response strictly into these 4 clear sections using Markdown headings:
+    ### १. सकारात्मक बाजू (Positive Strengths & Harmony)
+    - Explain what works well between their Rashis, Nakshatras, mental compatibility, and family harmony if they marry.
+
+    ### २. संभाव्य आव्हाने व नकारात्मक बाजू (Challenges & Risks if Compatibility is Low)
+    - Clearly explain what difficulties could arise in married life (e.g., communication gaps, ego clashes, health/finance stress, or emotional differences) based on their score and planetary match.
+
+    ### ३. कुंडलीतील प्रमुख दोष तपासणी (Dosha Check: नाडी, भकूट, गण व मंगळ दोष)
+    - Check and explain whether Nadi Dosha (नाडी दोष), Bhakoot Dosha (भकूट दोष), Gana Dosha (गण दोष), or Manglik Dosha (मंगळ दोष) is present or cancelled (परिहार), and what its real impact is.
+
+    ### ४. वैदिक उपाय आणि सल्ला (Practical & Vedic Remedies)
+    - Give constructive, reassuring Vedic remedies (mantras, charity, mutual understanding tips) so they can build a happy marriage even if the score is moderate or low.
+    """
+
+    try:
+        return _generate_with_fallback(contents=prompt, temperature=0.6)
+    except Exception:
+        return (
+            "### १. सकारात्मक बाजू\nदोघांच्या राशी आणि नक्षत्रांच्या आधारे परस्पर समजूतदारपणा आणि संवादातून नाते दृढ होऊ शकते.\n\n"
+            "### २. संभाव्य आव्हाने\nकमी गुण असल्यास वैचारिक मतभेद किंवा रागावर नियंत्रण न राहिल्यास तणाव निर्माण होऊ शकतो.\n\n"
+            "### ३. दोष तपासणी\nनाडी, भकूट आणि मंगळ दोषाची सखोल तपासणी तज्ज्ञांकडून करून घेणे हिताचे ठरेल.\n\n"
+            "### ४. वैदिक उपाय\nविवाहापूर्वी श्री गणेश व कुलदैवताची उपासना करावी आणि एकमेकांशी स्पष्ट संवाद ठेवावा."
+        )

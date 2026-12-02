@@ -5,26 +5,44 @@ from django.http import JsonResponse
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import make_password, check_password
 from django.views.decorators.http import require_POST
 
-from .mongo_db import kundali_profiles, chat_history, daily_horoscopes
+from .mongo_db import kundali_profiles, chat_history, daily_horoscopes, users_collection
 from .astro_engine import generate_kundali_data, get_today_panchang, calculate_compatibility
 from .panchang_service import get_daily_specials
-from .ai_service import ask_ai_astrologer, generate_daily_horoscope_text
+from .ai_service import (
+    ask_ai_astrologer,
+    generate_daily_horoscope_text,
+    generate_compatibility_analysis,
+)
 
 
 def register_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
     if request.method == 'POST':
-        username = request.POST.get('username').strip()
-        email = request.POST.get('email').strip()
-        password = request.POST.get('password')
+        raw_username = request.POST.get('username', '').strip()
+        username_key = raw_username.lower()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
 
-        if User.objects.filter(username=username).exists():
+        if (
+            users_collection.find_one({"username_key": username_key})
+            or User.objects.filter(username__iexact=raw_username).exists()
+        ):
             return render(request, 'register.html', {'error': 'हे युजरनेम आधीच वापरले आहे.'})
 
-        user = User.objects.create_user(username=username, email=email, password=password)
+        # Save user permanently in MongoDB Atlas so Render redeploys never wipe logins
+        users_collection.insert_one({
+            "username": raw_username,
+            "username_key": username_key,
+            "email": email,
+            "password_hash": make_password(password),
+            "created_at": datetime.utcnow(),
+        })
+
+        user = User.objects.create_user(username=raw_username, email=email, password=password)
         login(request, user)
         return redirect('onboarding')
     return render(request, 'register.html')
@@ -34,12 +52,27 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
     if request.method == 'POST':
-        username = request.POST.get('username').strip()
-        password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
+        raw_username = request.POST.get('username', '').strip()
+        username_key = raw_username.lower()
+        password = request.POST.get('password', '')
+
+        user = authenticate(request, username=raw_username, password=password)
+
+        # If SQLite was wiped after a Render restart, restore user from MongoDB Atlas
+        if not user:
+            mongo_user = users_collection.find_one({"username_key": username_key})
+            if mongo_user and check_password(password, mongo_user["password_hash"]):
+                user, _ = User.objects.get_or_create(
+                    username=mongo_user["username"],
+                    defaults={"email": mongo_user.get("email", "")},
+                )
+                user.set_password(password)
+                user.save()
+
         if user:
             login(request, user)
             return redirect('dashboard')
+
         return render(request, 'login.html', {'error': 'चुकीचे युजरनेम किंवा पासवर्ड.'})
     return render(request, 'login.html')
 
@@ -73,13 +106,13 @@ def onboarding_view(request):
             "birth_place": birth_place,
             "kundali_data": kundali_data,
             "daily_notifications": daily_notif,
-            "updated_at": datetime.utcnow()
+            "updated_at": datetime.utcnow(),
         }
 
         kundali_profiles.update_one(
             {"username": username},
             {"$set": profile_doc},
-            upsert=True
+            upsert=True,
         )
         # जन्म तपशील बदलल्यास आजचे जुने राशिभविष्य रीसेट करा
         today_str = datetime.now().strftime("%Y-%m-%d")
@@ -107,7 +140,7 @@ def dashboard_view(request):
         horoscope_doc = {
             "username": username,
             "date": today_str,
-            "prediction": prediction_text
+            "prediction": prediction_text,
         }
         daily_horoscopes.insert_one(horoscope_doc)
 
@@ -115,7 +148,7 @@ def dashboard_view(request):
         'profile': profile,
         'panchang': panchang,
         'daily_specials': daily_specials,
-        'horoscope': horoscope_doc['prediction']
+        'horoscope': horoscope_doc['prediction'],
     })
 
 
@@ -129,7 +162,7 @@ def chat_view(request):
     messages = list(chat_history.find({"username": username}).sort("timestamp", 1))
     return render(request, 'chat.html', {
         'profile': profile,
-        'messages': messages
+        'messages': messages,
     })
 
 
@@ -152,7 +185,7 @@ def chat_api(request):
         "username": username,
         "sender": "user",
         "message": user_msg,
-        "timestamp": datetime.utcnow()
+        "timestamp": datetime.utcnow(),
     })
 
     # मागील संभाषण मिळवा
@@ -164,7 +197,7 @@ def chat_api(request):
         "username": username,
         "sender": "ai",
         "message": ai_reply,
-        "timestamp": datetime.utcnow()
+        "timestamp": datetime.utcnow(),
     })
 
     return JsonResponse({'reply': ai_reply})
@@ -172,25 +205,36 @@ def chat_api(request):
 
 @login_required
 def compatibility_view(request):
-    """गुण मिलन (Compatibility Checker)"""
+    """गुण मिलन (Compatibility Checker + Detailed Positive/Negative/Dosha Analysis)"""
     username = request.user.username
     profile = kundali_profiles.find_one({"username": username})
     if not profile:
         return redirect('onboarding')
 
     result = None
+    ai_analysis = None
     partner_name = ""
-    if request.method == 'POST':
-        partner_name = request.POST.get('partner_name')
-        p_date = request.POST.get('partner_date')
-        p_time = request.POST.get('partner_time')
-        p_place = request.POST.get('partner_place')
+    partner_date = ""
+    partner_time = ""
+    partner_place = ""
 
-        partner_kundali = generate_kundali_data(p_date, p_time, p_place)
+    if request.method == 'POST':
+        partner_name = request.POST.get('partner_name', '').strip()
+        partner_date = request.POST.get('partner_date', '')
+        partner_time = request.POST.get('partner_time', '')
+        partner_place = request.POST.get('partner_place', '').strip()
+
+        partner_kundali = generate_kundali_data(partner_date, partner_time, partner_place)
         result = calculate_compatibility(profile['kundali_data'], partner_kundali)
+        result['partner_is_manglik'] = partner_kundali.get('is_manglik', False)
+        ai_analysis = generate_compatibility_analysis(profile, partner_name, partner_kundali, result)
 
     return render(request, 'compatibility.html', {
         'profile': profile,
         'result': result,
-        'partner_name': partner_name
+        'ai_analysis': ai_analysis,
+        'partner_name': partner_name,
+        'partner_date': partner_date,
+        'partner_time': partner_time,
+        'partner_place': partner_place,
     })
