@@ -17,8 +17,8 @@ def register_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
     if request.method == 'POST':
-        username = request.POST.get('username')
-        email = request.POST.get('email')
+        username = request.POST.get('username').strip()
+        email = request.POST.get('email').strip()
         password = request.POST.get('password')
 
         if User.objects.filter(username=username).exists():
@@ -34,7 +34,7 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
     if request.method == 'POST':
-        username = request.POST.get('username')
+        username = request.POST.get('username').strip()
         password = request.POST.get('password')
         user = authenticate(request, username=username, password=password)
         if user:
@@ -52,7 +52,8 @@ def logout_view(request):
 @login_required
 def onboarding_view(request):
     """जन्मतारीख, वेळ आणि ठिकाण घेऊन कुंडली तयार करणारे पेज"""
-    existing = kundali_profiles.find_one({"user_id": request.user.id})
+    username = request.user.username
+    existing = kundali_profiles.find_one({"username": username})
     if request.method == 'POST':
         full_name = request.POST.get('full_name')
         birth_date = request.POST.get('birth_date')  # YYYY-MM-DD
@@ -63,6 +64,7 @@ def onboarding_view(request):
         kundali_data = generate_kundali_data(birth_date, birth_time, birth_place)
 
         profile_doc = {
+            "username": username,
             "user_id": request.user.id,
             "email": request.user.email,
             "full_name": full_name,
@@ -75,10 +77,13 @@ def onboarding_view(request):
         }
 
         kundali_profiles.update_one(
-            {"user_id": request.user.id},
+            {"username": username},
             {"$set": profile_doc},
             upsert=True
         )
+        # जन्म तपशील बदलल्यास आजचे जुने राशिभविष्य रीसेट करा
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        daily_horoscopes.delete_one({"username": username, "date": today_str})
         return redirect('dashboard')
 
     return render(request, 'onboarding.html', {'profile': existing})
@@ -86,7 +91,8 @@ def onboarding_view(request):
 
 @login_required
 def dashboard_view(request):
-    profile = kundali_profiles.find_one({"user_id": request.user.id})
+    username = request.user.username
+    profile = kundali_profiles.find_one({"username": username})
     if not profile:
         return redirect('onboarding')
 
@@ -95,11 +101,11 @@ def dashboard_view(request):
     today_str = datetime.now().strftime("%Y-%m-%d")
 
     # आजचे राशिभविष्य MongoDB मध्ये तपासा; नसल्यास तयार करा
-    horoscope_doc = daily_horoscopes.find_one({"user_id": request.user.id, "date": today_str})
+    horoscope_doc = daily_horoscopes.find_one({"username": username, "date": today_str})
     if not horoscope_doc:
         prediction_text = generate_daily_horoscope_text(profile)
         horoscope_doc = {
-            "user_id": request.user.id,
+            "username": username,
             "date": today_str,
             "prediction": prediction_text
         }
@@ -115,11 +121,12 @@ def dashboard_view(request):
 
 @login_required
 def chat_view(request):
-    profile = kundali_profiles.find_one({"user_id": request.user.id})
+    username = request.user.username
+    profile = kundali_profiles.find_one({"username": username})
     if not profile:
         return redirect('onboarding')
 
-    messages = list(chat_history.find({"user_id": request.user.id}).sort("timestamp", 1))
+    messages = list(chat_history.find({"username": username}).sort("timestamp", 1))
     return render(request, 'chat.html', {
         'profile': profile,
         'messages': messages
@@ -130,7 +137,8 @@ def chat_view(request):
 @require_POST
 def chat_api(request):
     """AJAX API for real-time Chat with Kundali"""
-    profile = kundali_profiles.find_one({"user_id": request.user.id})
+    username = request.user.username
+    profile = kundali_profiles.find_one({"username": username})
     if not profile:
         return JsonResponse({'error': 'Profile not found'}, status=404)
 
@@ -141,19 +149,19 @@ def chat_api(request):
 
     # युजरचा मेसेज MongoDB मध्ये सेव्ह करा
     chat_history.insert_one({
-        "user_id": request.user.id,
+        "username": username,
         "sender": "user",
         "message": user_msg,
         "timestamp": datetime.utcnow()
     })
 
     # मागील संभाषण मिळवा
-    recent_msgs = list(chat_history.find({"user_id": request.user.id}).sort("timestamp", 1))
+    recent_msgs = list(chat_history.find({"username": username}).sort("timestamp", 1))
     ai_reply = ask_ai_astrologer(profile, recent_msgs, user_msg)
 
     # AI चे उत्तर MongoDB मध्ये सेव्ह करा
     chat_history.insert_one({
-        "user_id": request.user.id,
+        "username": username,
         "sender": "ai",
         "message": ai_reply,
         "timestamp": datetime.utcnow()
@@ -165,7 +173,8 @@ def chat_api(request):
 @login_required
 def compatibility_view(request):
     """गुण मिलन (Compatibility Checker)"""
-    profile = kundali_profiles.find_one({"user_id": request.user.id})
+    username = request.user.username
+    profile = kundali_profiles.find_one({"username": username})
     if not profile:
         return redirect('onboarding')
 
