@@ -41,7 +41,7 @@
         border: 2px solid #d97706;
         border-radius: 14px;
         padding: 12px;
-        max-width: 370px;
+        max-width: 380px;
         margin: 0 auto;
         box-shadow: 0 4px 14px rgba(217, 119, 6, 0.08);
     }
@@ -56,23 +56,34 @@
         font-weight: 600;
     }
     .planet-text {
-        font-size: 11.5px;
+        font-size: 11px;
         fill: #1c1917;
         font-weight: 700;
     }
-    .south-cell {
-        border: 1.5px solid #d97706;
+    .south-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, minmax(84px, 1fr));
+        max-width: 380px;
+        margin: 0 auto;
+        border: 2px solid #d97706;
+        border-radius: 12px;
+        overflow: hidden;
         background: #fffdf7;
-        min-height: 76px;
+    }
+    .south-cell {
+        border: 1px solid #d97706;
+        background: #fffdf7;
         padding: 6px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        text-align: center;
     }
     .south-center {
         grid-column: 2 / 4;
         grid-row: 2 / 4;
-        border: 1.5px solid #d97706;
+        border: 1px solid #d97706;
         background: #fff7ed;
         display: flex;
         flex-direction: column;
@@ -81,32 +92,27 @@
         text-align: center;
         padding: 10px;
     }
-    .south-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        grid-template-rows: repeat(4, 1fr);
-        max-width: 370px;
-        margin: 0 auto;
-        border: 2px solid #d97706;
-        border-radius: 10px;
-        overflow: hidden;
-    }
 
     /* Clean Print / PDF Styling */
     @media print {
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
         body {
             background: #ffffff !important;
             color: #000000 !important;
-            font-size: 12pt;
+            font-size: 11.5pt;
         }
         nav, .navbar, .no-print, button, .btn, footer {
             display: none !important;
         }
-        .card, .card-cosmic, .stat-pill, .planet-card, .kundali-svg-box {
+        .card, .card-cosmic, .stat-pill, .planet-card, .kundali-svg-box, .south-grid {
             box-shadow: none !important;
             border: 1px solid #b45309 !important;
             background: #ffffff !important;
             break-inside: avoid;
+            page-break-inside: avoid;
         }
         .print-only-header {
             display: block !important;
@@ -249,64 +255,64 @@
                     <polygon points="200,4 396,200 200,396 4,200" fill="none" stroke="#d97706" stroke-width="2.5"/>
 
                     <!-- House 1 (Top Center) -->
-                    <text x="200" y="65" text-anchor="middle" class="house-label">१ (लग्न)</text>
-                    <text id="ni-rashi-1" x="200" y="83" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-1" x="200" y="106" text-anchor="middle" class="planet-text"></text>
+                    <text x="200" y="60" text-anchor="middle" class="house-label">१ (लग्न)</text>
+                    <text id="ni-rashi-1" x="200" y="76" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-1" x="200" y="96" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 2 (Top Left) -->
-                    <text x="102" y="28" text-anchor="middle" class="house-label">२</text>
-                    <text id="ni-rashi-2" x="102" y="44" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-2" x="102" y="64" text-anchor="middle" class="planet-text"></text>
+                    <text x="102" y="25" text-anchor="middle" class="house-label">२</text>
+                    <text id="ni-rashi-2" x="102" y="40" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-2" x="102" y="57" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 3 (Left Top) -->
-                    <text x="38" y="88" text-anchor="middle" class="house-label">३</text>
-                    <text id="ni-rashi-3" x="38" y="104" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-3" x="48" y="124" text-anchor="middle" class="planet-text"></text>
+                    <text x="36" y="84" text-anchor="middle" class="house-label">३</text>
+                    <text id="ni-rashi-3" x="36" y="99" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-3" x="48" y="116" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 4 (Left Center) -->
-                    <text x="102" y="175" text-anchor="middle" class="house-label">४</text>
-                    <text id="ni-rashi-4" x="102" y="192" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-4" x="102" y="214" text-anchor="middle" class="planet-text"></text>
+                    <text x="102" y="170" text-anchor="middle" class="house-label">४</text>
+                    <text id="ni-rashi-4" x="102" y="186" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-4" x="102" y="206" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 5 (Left Bottom) -->
-                    <text x="38" y="275" text-anchor="middle" class="house-label">५</text>
-                    <text id="ni-rashi-5" x="38" y="291" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-5" x="48" y="312" text-anchor="middle" class="planet-text"></text>
+                    <text x="36" y="270" text-anchor="middle" class="house-label">५</text>
+                    <text id="ni-rashi-5" x="36" y="285" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-5" x="48" y="302" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 6 (Bottom Left) -->
-                    <text x="102" y="346" text-anchor="middle" class="house-label">६</text>
-                    <text id="ni-rashi-6" x="102" y="362" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-6" x="102" y="382" text-anchor="middle" class="planet-text"></text>
+                    <text x="102" y="340" text-anchor="middle" class="house-label">६</text>
+                    <text id="ni-rashi-6" x="102" y="355" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-6" x="102" y="372" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 7 (Bottom Center) -->
-                    <text x="200" y="285" text-anchor="middle" class="house-label">७</text>
-                    <text id="ni-rashi-7" x="200" y="302" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-7" x="200" y="324" text-anchor="middle" class="planet-text"></text>
+                    <text x="200" y="280" text-anchor="middle" class="house-label">७</text>
+                    <text id="ni-rashi-7" x="200" y="296" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-7" x="200" y="316" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 8 (Bottom Right) -->
-                    <text x="298" y="346" text-anchor="middle" class="house-label">८</text>
-                    <text id="ni-rashi-8" x="298" y="362" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-8" x="298" y="382" text-anchor="middle" class="planet-text"></text>
+                    <text x="298" y="340" text-anchor="middle" class="house-label">८</text>
+                    <text id="ni-rashi-8" x="298" y="355" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-8" x="298" y="372" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 9 (Right Bottom) -->
-                    <text x="362" y="275" text-anchor="middle" class="house-label">९</text>
-                    <text id="ni-rashi-9" x="362" y="291" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-9" x="352" y="312" text-anchor="middle" class="planet-text"></text>
+                    <text x="364" y="270" text-anchor="middle" class="house-label">९</text>
+                    <text id="ni-rashi-9" x="364" y="285" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-9" x="352" y="302" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 10 (Right Center) -->
-                    <text x="298" y="175" text-anchor="middle" class="house-label">१०</text>
-                    <text id="ni-rashi-10" x="298" y="192" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-10" x="298" y="214" text-anchor="middle" class="planet-text"></text>
+                    <text x="298" y="170" text-anchor="middle" class="house-label">१०</text>
+                    <text id="ni-rashi-10" x="298" y="186" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-10" x="298" y="206" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 11 (Right Top) -->
-                    <text x="362" y="88" text-anchor="middle" class="house-label">११</text>
-                    <text id="ni-rashi-11" x="362" y="104" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-11" x="352" y="124" text-anchor="middle" class="planet-text"></text>
+                    <text x="364" y="84" text-anchor="middle" class="house-label">११</text>
+                    <text id="ni-rashi-11" x="364" y="99" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-11" x="352" y="116" text-anchor="middle" class="planet-text"></text>
 
                     <!-- House 12 (Top Right) -->
-                    <text x="298" y="28" text-anchor="middle" class="house-label">१२</text>
-                    <text id="ni-rashi-12" x="298" y="44" text-anchor="middle" class="rashi-num"></text>
-                    <text id="ni-house-12" x="298" y="64" text-anchor="middle" class="planet-text"></text>
+                    <text x="298" y="25" text-anchor="middle" class="house-label">१२</text>
+                    <text id="ni-rashi-12" x="298" y="40" text-anchor="middle" class="rashi-num"></text>
+                    <text id="ni-house-12" x="298" y="57" text-anchor="middle" class="planet-text"></text>
                 </svg>
             </div>
         </div>
@@ -318,29 +324,29 @@
             </div>
             <div class="south-grid">
                 <!-- Row 1 -->
-                <div class="south-cell" id="si-12"><span class="rashi-num">मीन (12)</span><span class="planet-text" id="si-planets-12"></span></div>
-                <div class="south-cell" id="si-1"><span class="rashi-num">मेष (1)</span><span class="planet-text" id="si-planets-1"></span></div>
-                <div class="south-cell" id="si-2"><span class="rashi-num">वृषभ (2)</span><span class="planet-text" id="si-planets-2"></span></div>
-                <div class="south-cell" id="si-3"><span class="rashi-num">मिथुन (3)</span><span class="planet-text" id="si-planets-3"></span></div>
+                <div class="south-cell" style="grid-column: 1; grid-row: 1;"><span class="rashi-num">मीन (12)</span><span class="planet-text" id="si-planets-12"></span></div>
+                <div class="south-cell" style="grid-column: 2; grid-row: 1;"><span class="rashi-num">मेष (1)</span><span class="planet-text" id="si-planets-1"></span></div>
+                <div class="south-cell" style="grid-column: 3; grid-row: 1;"><span class="rashi-num">वृषभ (2)</span><span class="planet-text" id="si-planets-2"></span></div>
+                <div class="south-cell" style="grid-column: 4; grid-row: 1;"><span class="rashi-num">मिथुन (3)</span><span class="planet-text" id="si-planets-3"></span></div>
 
                 <!-- Row 2 -->
-                <div class="south-cell" id="si-11"><span class="rashi-num">कुंभ (11)</span><span class="planet-text" id="si-planets-11"></span></div>
+                <div class="south-cell" style="grid-column: 1; grid-row: 2;"><span class="rashi-num">कुंभ (11)</span><span class="planet-text" id="si-planets-11"></span></div>
                 <div class="south-center">
                     <div class="fw-bold small" style="color: #c2410c;">राशी चक्र</div>
                     <div class="small text-secondary mt-1">{{ profile.full_name }}</div>
                     <div class="badge mt-1" style="background: #ffedd5; color: #c2410c;">{{ profile.kundali_data.lagna }}</div>
                 </div>
-                <div class="south-cell" id="si-4"><span class="rashi-num">कर्क (4)</span><span class="planet-text" id="si-planets-4"></span></div>
+                <div class="south-cell" style="grid-column: 4; grid-row: 2;"><span class="rashi-num">कर्क (4)</span><span class="planet-text" id="si-planets-4"></span></div>
 
                 <!-- Row 3 -->
-                <div class="south-cell" id="si-10"><span class="rashi-num">मकर (10)</span><span class="planet-text" id="si-planets-10"></span></div>
-                <div class="south-cell" id="si-5"><span class="rashi-num">सिंह (5)</span><span class="planet-text" id="si-planets-5"></span></div>
+                <div class="south-cell" style="grid-column: 1; grid-row: 3;"><span class="rashi-num">मकर (10)</span><span class="planet-text" id="si-planets-10"></span></div>
+                <div class="south-cell" style="grid-column: 4; grid-row: 3;"><span class="rashi-num">सिंह (5)</span><span class="planet-text" id="si-planets-5"></span></div>
 
                 <!-- Row 4 -->
-                <div class="south-cell" id="si-9"><span class="rashi-num">धनु (9)</span><span class="planet-text" id="si-planets-9"></span></div>
-                <div class="south-cell" id="si-8"><span class="rashi-num">वृश्चिक (8)</span><span class="planet-text" id="si-planets-8"></span></div>
-                <div class="south-cell" id="si-7"><span class="rashi-num">तूळ (7)</span><span class="planet-text" id="si-planets-7"></span></div>
-                <div class="south-cell" id="si-6"><span class="rashi-num">कन्या (6)</span><span class="planet-text" id="si-planets-6"></span></div>
+                <div class="south-cell" style="grid-column: 1; grid-row: 4;"><span class="rashi-num">धनु (9)</span><span class="planet-text" id="si-planets-9"></span></div>
+                <div class="south-cell" style="grid-column: 2; grid-row: 4;"><span class="rashi-num">वृश्चिक (8)</span><span class="planet-text" id="si-planets-8"></span></div>
+                <div class="south-cell" style="grid-column: 3; grid-row: 4;"><span class="rashi-num">तूळ (7)</span><span class="planet-text" id="si-planets-7"></span></div>
+                <div class="south-cell" style="grid-column: 4; grid-row: 4;"><span class="rashi-num">कन्या (6)</span><span class="planet-text" id="si-planets-6"></span></div>
             </div>
         </div>
     </div>
@@ -469,7 +475,7 @@
         hBox.innerHTML = marked.parse(hBox.textContent);
     }
 
-    // Populate North Indian & South Indian Kundali Charts dynamically
+    // Populate North Indian & South Indian Kundali Charts dynamically with safe line wrapping
     (function renderKundaliCharts() {
         const dataEl = document.getElementById('kundali-json-data');
         if (!dataEl) return;
@@ -520,10 +526,9 @@
         }
 
         const houseBuckets = {1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[],11:[],12:[]};
-        const rashiBuckets = {1:["लग्न"],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[],11:[],12:[]};
+        const rashiBuckets = {1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[],11:[],12:[]};
 
-        // Move "लग्न" marker to actual Lagna Rashi in South Indian chart
-        rashiBuckets[1] = [];
+        // Mark Lagna in South Indian chart
         rashiBuckets[lagnaNum].push("लग्न");
 
         const planets = kundali.planets || {};
@@ -540,12 +545,39 @@
             }
         });
 
+        const svgNS = "http://www.w3.org/2000/svg";
         for (let i = 1; i <= 12; i++) {
             const niEl = document.getElementById(`ni-house-${i}`);
-            if (niEl) niEl.textContent = houseBuckets[i].join(', ');
+            if (niEl) {
+                niEl.textContent = "";
+                const items = houseBuckets[i];
+                if (items.length <= 2) {
+                    niEl.textContent = items.join(', ');
+                } else {
+                    // Wrap into two lines inside SVG so multiple planets never overflow box edges
+                    const line1 = items.slice(0, 2).join(', ');
+                    const line2 = items.slice(2).join(', ');
+                    const xPos = niEl.getAttribute("x");
+
+                    const t1 = document.createElementNS(svgNS, "tspan");
+                    t1.setAttribute("x", xPos);
+                    t1.setAttribute("dy", "0");
+                    t1.textContent = line1;
+
+                    const t2 = document.createElementNS(svgNS, "tspan");
+                    t2.setAttribute("x", xPos);
+                    t2.setAttribute("dy", "13");
+                    t2.textContent = line2;
+
+                    niEl.appendChild(t1);
+                    niEl.appendChild(t2);
+                }
+            }
 
             const siEl = document.getElementById(`si-planets-${i}`);
-            if (siEl) siEl.textContent = rashiBuckets[i].join(', ');
+            if (siEl) {
+                siEl.textContent = rashiBuckets[i].join(', ');
+            }
         }
     })();
 </script>
